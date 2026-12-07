@@ -15,8 +15,9 @@ export const useMiningStore = defineStore('mining', () => {
   const error = ref('')
   const filters = reactive({
     equipmentSearch: '', equipmentSite: 0, equipmentStatus: 'All',
-    inspectionSearch: '', inspectionResult: 'All',
-    maintenanceView: 'Schedule' as 'Schedule' | 'Records', activityType: 'All'
+    inspectionSearch: '', inspectionResult: 'All', inspectionFrom: '', inspectionTo: '',
+    maintenanceView: 'Schedule' as 'Schedule' | 'Records', maintenanceFrom: '', maintenanceTo: '',
+    activityType: 'All', activityFrom: '', activityTo: ''
   })
   const pages = reactive<Record<string, number>>({})
 
@@ -107,9 +108,21 @@ export const useMiningStore = defineStore('mining', () => {
     const q = filters.inspectionSearch.trim().toLowerCase()
     return inspections.value.filter(i => {
       const haystack = `${machine(i.equipment_id)?.asset_code} ${userName(i.inspected_by)} ${i.findings} ${i.recommendations}`.toLowerCase()
-      return (filters.inspectionResult === 'All' || i.result_status === filters.inspectionResult) && (!q || haystack.includes(q))
+      return (filters.inspectionResult === 'All' || i.result_status === filters.inspectionResult) &&
+        inRange(i.inspection_date, filters.inspectionFrom, filters.inspectionTo) && (!q || haystack.includes(q))
     })
   })
+
+  const filteredSchedules = computed(() =>
+    schedules.value.filter(s => inRange(s.schedule_date, filters.maintenanceFrom, filters.maintenanceTo)))
+
+  const filteredRecords = computed(() =>
+    records.value.filter(r => inRange(r.maintenance_date, filters.maintenanceFrom, filters.maintenanceTo)))
+
+  const filteredLogs = computed(() => db.value.activity_logs
+    .filter(l => (filters.activityType === 'All' || l.entity_type === filters.activityType) &&
+      inRange(l.created_at, filters.activityFrom, filters.activityTo))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at)))
 
   return {
     db, loading, error, filters, pages, loadAll, save,
@@ -117,6 +130,6 @@ export const useMiningStore = defineStore('mining', () => {
     roleName, userName, siteName, categoryName, typeName,
     machineByCode, currentAssignment,
     inspections, inspectionsFor, schedules, records, overdue, statusCounts, needsAttention,
-    filteredEquipment, filteredInspections
+    filteredEquipment, filteredInspections, filteredSchedules, filteredRecords, filteredLogs
   }
 })

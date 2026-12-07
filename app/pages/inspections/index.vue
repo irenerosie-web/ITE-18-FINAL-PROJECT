@@ -7,7 +7,7 @@ const { open } = useDialog()
 const f = store.filters
 
 // go back to page 1 when a filter changes
-watch(() => [f.inspectionSearch, f.inspectionResult], () => { store.pages.inspections = 1 })
+watch(() => [f.inspectionSearch, f.inspectionResult, f.inspectionFrom, f.inspectionTo], () => { store.pages.inspections = 1 })
 
 const columns = [
   { key: 'equipment', label: 'Equipment' }, { key: 'by', label: 'Inspected By' }, { key: 'date', label: 'Inspection Date' },
@@ -29,12 +29,13 @@ const codeOf = (equipmentId: number) => store.machine(equipmentId)?.asset_code
         <option value="All">All Results</option>
         <option v-for="r in RESULTS" :key="r">{{ r }}</option>
       </select>
+      <UiDateRangeFilter v-model:from="f.inspectionFrom" v-model:to="f.inspectionTo" />
     </div>
 
     <UiDataTable
       :columns="columns" :rows="store.filteredInspections" row-key="inspection_id" caption="Inspection records"
       page-key="inspections" flash-table="inspection_records"
-      empty="No inspections match. Clear the search or choose All Results."
+      empty="No inspections match. Clear the search, dates, or choose All Results."
     >
       <template #equipment="{ row }"><UiEquipmentLink :id="row.equipment_id" /></template>
       <template #by="{ row }">{{ store.userName(row.inspected_by) }}</template>

@@ -12,25 +12,22 @@ const columns = [
 // the choices in the filter come from the data itself
 const types = computed(() => [...new Set(store.db.activity_logs.map(l => l.entity_type))])
 
-const logs = computed(() => store.db.activity_logs
-  .filter(l => f.activityType === 'All' || l.entity_type === f.activityType)
-  .sort((a, b) => b.created_at.localeCompare(a.created_at)))
-
-watch(() => f.activityType, () => { store.pages.activity = 1 })
+watch(() => [f.activityType, f.activityFrom, f.activityTo], () => { store.pages.activity = 1 })
 </script>
 
 <template>
   <UiPageHeader title="Activity" subtitle="Who did what in the system" :crumbs="[{ label: 'Dashboard', to: '/' }, { label: 'Activity' }]" />
 
   <section v-if="can('viewActivity')" class="card">
-    <div class="mb-2">
+    <div class="mb-2 flex flex-wrap items-center gap-3">
       <select v-model="f.activityType" aria-label="Filter by type">
         <option value="All">All Types</option>
         <option v-for="t in types" :key="t">{{ t }}</option>
       </select>
+      <UiDateRangeFilter v-model:from="f.activityFrom" v-model:to="f.activityTo" />
     </div>
 
-    <UiDataTable :columns="columns" :rows="logs" row-key="log_id" caption="Activity log" page-key="activity" empty="No activity for this type.">
+    <UiDataTable :columns="columns" :rows="store.filteredLogs" row-key="log_id" caption="Activity log" page-key="activity" empty="No activity matches. Clear the type or dates.">
       <template #when="{ row }">{{ formatDate(row.created_at) }}</template>
       <template #who="{ row }">{{ store.userName(row.user_id) }}</template>
     </UiDataTable>

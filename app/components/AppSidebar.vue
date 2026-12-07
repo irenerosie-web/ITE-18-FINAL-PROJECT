@@ -18,7 +18,9 @@ const isCurrent = (to: string) =>
 
 <template>
   <aside class="flex flex-col gap-3 bg-brand p-4 text-cream lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0">
-    <div class="px-2 text-3xl font-bold italic text-white">MINE<span class="text-sand">X</span></div>
+    <NuxtLink to="/" aria-label="MINEX – go to the dashboard" class="block w-fit rounded-xl px-2 py-1">
+      <img src="/logo-light.png" alt="MINEX" width="600" height="406" class="h-16 w-auto">
+    </NuxtLink>
     <nav aria-label="Main" class="flex gap-1 overflow-x-auto lg:flex-col">
       <NuxtLink
         v-for="link in links" :key="link.to" :to="link.to"
