@@ -15,7 +15,7 @@ const TONES: Record<string, string> = {
 export const toneOf = (label: string) => TONES[label] ?? 'gray'
 
 export const STATUS_COLORS: Record<string, string> = {
-  Available: '#2E9E3F', 'In Use': '#4C6FD6', 'Under Maintenance': '#C9B800', 'Out of Service': '#D64545'
+  Available: '#7E8347', 'In Use': '#543827', 'Under Maintenance': '#C28A2C', 'Out of Service': '#9D5032'
 }
 
 // true when an ISO date (or timestamp) falls inside the chosen range; an empty end means "no limit"

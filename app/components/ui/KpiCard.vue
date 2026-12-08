@@ -10,7 +10,7 @@ defineProps<{ label: string; value: number; icon: string; tone: string }>()
     <span class="grid size-14 shrink-0 place-items-center rounded-full" :class="tone"><UiAppIcon :name="icon" /></span>
     <div>
       <span class="block text-sm text-muted">{{ label }}</span>
-      <UiCountUp class="text-4xl font-light" :value="value" />
+      <UiCountUp class="text-4xl font-normal" :value="value" />
     </div>
   </div>
 </template>

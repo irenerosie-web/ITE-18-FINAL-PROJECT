@@ -21,14 +21,16 @@ async function viewEquipment(siteId: number) {
 </script>
 
 <template>
-  <UiPageHeader title="Sites" subtitle="Mining sites and how much equipment each one has" :crumbs="[{ label: 'Dashboard', to: '/' }, { label: 'Sites' }]" />
+  <div>
+    <UiPageHeader title="Sites" subtitle="Mining sites and how much equipment each one has" :crumbs="[{ label: 'Dashboard', to: '/' }, { label: 'Sites' }]" />
 
-  <section class="card">
-    <UiDataTable :columns="columns" :rows="rows" row-key="site_id" caption="Mining sites" empty="No sites yet.">
-      <template #site_status="{ row }"><UiStatusBadge :label="row.site_status" /></template>
-      <template #actions="{ row }">
-        <button type="button" :aria-label="`View equipment at ${row.site_name}`" class="underline underline-offset-4" @click="viewEquipment(row.site_id)">View equipment</button>
-      </template>
-    </UiDataTable>
-  </section>
+    <section class="card">
+      <UiDataTable :columns="columns" :rows="rows" row-key="site_id" caption="Mining sites" empty="No sites yet.">
+        <template #site_status="{ row }"><UiStatusBadge :label="row.site_status" /></template>
+        <template #actions="{ row }">
+          <button type="button" :aria-label="`View equipment at ${row.site_name}`" class="underline underline-offset-4" @click="viewEquipment(row.site_id)">View equipment</button>
+        </template>
+      </UiDataTable>
+    </section>
+  </div>
 </template>

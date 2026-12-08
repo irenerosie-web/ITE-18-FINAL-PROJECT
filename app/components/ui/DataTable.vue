@@ -31,15 +31,15 @@ const idOf = (row: T) => Number(row[props.rowKey])
     <table class="w-full min-w-[760px] text-left">
       <caption class="sr-only">{{ caption }}</caption>
       <thead>
-        <tr class="border-b-[1.5px] border-brown">
+        <tr class="border-b-[1.5px] border-latte">
           <th v-for="c in columns" :key="c.key" scope="col" class="whitespace-nowrap px-2 py-3 font-normal">{{ c.label }}</th>
         </tr>
       </thead>
       <tbody>
         <tr
           v-for="row in visible" :key="idOf(row)"
-          class="border-b border-sand transition hover:bg-sand/40"
-          :class="{ 'bg-sand': flash === `${flashTable}:${idOf(row)}` }"
+          class="border-b border-sand hover:bg-sand/40"
+          :class="{ 'row-flash': flash === `${flashTable}:${idOf(row)}` }"
         >
           <td v-for="c in columns" :key="c.key" class="px-2 py-3">
             <slot :name="c.key" :row="row">{{ (row as any)[c.key] }}</slot>

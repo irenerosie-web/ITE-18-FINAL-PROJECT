@@ -17,3 +17,10 @@ export const PRIMARY_KEYS = {
   inspection_records: 'inspection_id',
   activity_logs: 'log_id'
 } as const
+
+// What each role can do (shown in the Add User form)
+export const ROLE_ABILITIES: Record<string, string[]> = {
+  Admin: ['Manage accounts and roles', 'Review the activity log', 'Do everything the other roles can'],
+  'Equipment Manager': ['Add equipment', 'Assign equipment to people', 'See availability and condition'],
+  'Maintenance Staff': ['Schedule maintenance', 'Record maintenance', 'Record inspections']
+}

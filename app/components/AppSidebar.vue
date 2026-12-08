@@ -17,7 +17,7 @@ const isCurrent = (to: string) =>
 </script>
 
 <template>
-  <aside class="flex flex-col gap-3 bg-brand p-4 text-cream lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0">
+  <aside class="flex flex-col gap-3 bg-brand p-4 text-cream [--focus:var(--color-cream)] lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0">
     <NuxtLink to="/" aria-label="MINEX – go to the dashboard" class="block w-fit rounded-xl px-2 py-1">
       <img src="/logo-light.png" alt="MINEX" width="600" height="406" class="h-16 w-auto">
     </NuxtLink>
@@ -25,8 +25,8 @@ const isCurrent = (to: string) =>
       <NuxtLink
         v-for="link in links" :key="link.to" :to="link.to"
         :aria-current="isCurrent(link.to) ? 'page' : undefined"
-        class="flex min-h-11 shrink-0 items-center gap-3 rounded-full px-4 transition"
-        :class="isCurrent(link.to) ? 'bg-sand text-ink' : 'hover:bg-white/10'"
+        class="flex min-h-11 shrink-0 items-center gap-3 rounded-full px-4 active:scale-[.97]"
+        :class="isCurrent(link.to) ? 'bg-latte font-semibold text-ink' : 'hover:bg-white/10'"
       >
         <UiAppIcon :name="link.icon" />{{ link.label }}
       </NuxtLink>

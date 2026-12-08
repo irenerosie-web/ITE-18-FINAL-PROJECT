@@ -16,24 +16,26 @@ watch(() => [f.activityType, f.activityFrom, f.activityTo], () => { store.pages.
 </script>
 
 <template>
-  <UiPageHeader title="Activity" subtitle="Who did what in the system" :crumbs="[{ label: 'Dashboard', to: '/' }, { label: 'Activity' }]" />
+  <div>
+    <UiPageHeader title="Activity" subtitle="Who did what in the system" :crumbs="[{ label: 'Dashboard', to: '/' }, { label: 'Activity' }]" />
 
-  <section v-if="can('viewActivity')" class="card">
-    <div class="mb-2 flex flex-wrap items-center gap-3">
-      <select v-model="f.activityType" aria-label="Filter by type">
-        <option value="All">All Types</option>
-        <option v-for="t in types" :key="t">{{ t }}</option>
-      </select>
-      <UiDateRangeFilter v-model:from="f.activityFrom" v-model:to="f.activityTo" />
-    </div>
+    <section v-if="can('viewActivity')" class="card">
+      <div class="mb-2 flex flex-wrap items-center gap-3">
+        <select v-model="f.activityType" aria-label="Filter by type">
+          <option value="All">All Types</option>
+          <option v-for="t in types" :key="t">{{ t }}</option>
+        </select>
+        <UiDateRangeFilter v-model:from="f.activityFrom" v-model:to="f.activityTo" />
+      </div>
 
-    <UiDataTable :columns="columns" :rows="store.filteredLogs" row-key="log_id" caption="Activity log" page-key="activity" empty="No activity matches. Clear the type or dates.">
-      <template #when="{ row }">{{ formatDate(row.created_at) }}</template>
-      <template #who="{ row }">{{ store.userName(row.user_id) }}</template>
-    </UiDataTable>
-  </section>
+      <UiDataTable :columns="columns" :rows="store.filteredLogs" row-key="log_id" caption="Activity log" page-key="activity" empty="No activity matches. Clear the type or dates.">
+        <template #when="{ row }">{{ formatDate(row.created_at) }}</template>
+        <template #who="{ row }">{{ store.userName(row.user_id) }}</template>
+      </UiDataTable>
+    </section>
 
-  <section v-else class="card">
-    <p class="text-lg text-muted">Only an Admin can see the activity log.</p>
-  </section>
+    <section v-else class="card">
+      <p class="text-lg text-muted">Only an Admin can see the activity log.</p>
+    </section>
+  </div>
 </template>

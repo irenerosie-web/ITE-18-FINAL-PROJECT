@@ -50,79 +50,81 @@ const assignmentColumns = [
 </script>
 
 <template>
-  <template v-if="machine">
-    <UiPageHeader
-      :title="machine.equipment_name" :subtitle="`${machine.asset_code} · ${store.categoryName(id)}`"
-      :crumbs="[{ label: 'Dashboard', to: '/' }, { label: 'Equipment' }, { label: machine.asset_code }]"
-    >
-      <button v-if="can('addEquipment')" class="btn" @click="open('equipment', id)">Edit</button>
-      <button v-if="can('assign')" class="btn" @click="open('assign', id)">Assign</button>
-      <button v-if="can('schedule')" class="btn" @click="open('schedule', id)">Schedule Maintenance</button>
-      <button v-if="can('inspect')" class="btn btn-solid" @click="open('inspection')">+ Add Inspection</button>
-    </UiPageHeader>
-
-    <section class="card mb-5 flex flex-wrap items-start gap-6">
-      <UiEquipmentTile :code="machine.asset_code" large />
-      <dl class="grid flex-1 gap-x-8 gap-y-4 sm:grid-cols-2 xl:grid-cols-5">
-        <div v-for="[label, value] in details" :key="label">
-          <dt class="text-sm text-muted">{{ label }}</dt>
-          <dd class="font-semibold">{{ value }}</dd>
-        </div>
-      </dl>
-    </section>
-
-    <section class="card mb-5">
-      <h2 class="mb-2">Inspection history</h2>
-      <UiDataTable
-        :columns="inspectionColumns" :rows="inspections" row-key="inspection_id" caption="Inspection history"
-        empty="No inspections yet for this equipment."
+  <div>
+    <template v-if="machine">
+      <UiPageHeader
+        :title="machine.equipment_name" :subtitle="`${machine.asset_code} · ${store.categoryName(id)}`"
+        :crumbs="[{ label: 'Dashboard', to: '/' }, { label: 'Equipment' }, { label: machine.asset_code }]"
       >
-        <template #date="{ row }">{{ formatDate(row.inspection_date) }}</template>
-        <template #by="{ row }">{{ store.userName(row.inspected_by) }}</template>
-        <template #condition_status="{ row }"><UiStatusBadge :label="row.condition_status" /></template>
-        <template #result_status="{ row }"><UiStatusBadge :label="row.result_status" /></template>
-        <template #view="{ row }">
-          <NuxtLink :to="`/inspections/${row.inspection_id}`" class="underline underline-offset-4">View</NuxtLink>
-        </template>
-      </UiDataTable>
-    </section>
+        <button v-if="can('addEquipment')" class="btn" @click="open('equipment', id)">Edit</button>
+        <button v-if="can('assign')" class="btn" @click="open('assign', id)">Assign</button>
+        <button v-if="can('schedule')" class="btn" @click="open('schedule', id)">Schedule Maintenance</button>
+        <button v-if="can('inspect')" class="btn btn-solid" @click="open('inspection', undefined, id)">+ Add Inspection</button>
+      </UiPageHeader>
 
-    <div class="mb-5 grid items-start gap-5 xl:grid-cols-2">
-      <section class="card min-w-0">
-        <h2 class="mb-2">Maintenance schedule</h2>
-        <UiDataTable :columns="scheduleColumns" :rows="schedules" row-key="schedule_id" caption="Maintenance schedule" empty="Nothing scheduled.">
-          <template #date="{ row }">{{ formatDate(row.schedule_date) }}</template>
-          <template #type="{ row }">{{ store.typeName(row.maintenance_type_id) }}</template>
-          <template #status="{ row }"><UiStatusBadge :label="row.status" /></template>
+      <section class="card mb-5 flex flex-wrap items-start gap-6">
+        <UiEquipmentTile :code="machine.asset_code" large />
+        <dl class="grid flex-1 gap-x-8 gap-y-4 sm:grid-cols-2 xl:grid-cols-5">
+          <div v-for="[label, value] in details" :key="label">
+            <dt class="text-sm text-muted">{{ label }}</dt>
+            <dd class="font-semibold">{{ value }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="card mb-5">
+        <h2 class="mb-2">Inspection history</h2>
+        <UiDataTable
+          :columns="inspectionColumns" :rows="inspections" row-key="inspection_id" caption="Inspection history"
+          empty="No inspections yet for this equipment."
+        >
+          <template #date="{ row }">{{ formatDate(row.inspection_date) }}</template>
+          <template #by="{ row }">{{ store.userName(row.inspected_by) }}</template>
+          <template #condition_status="{ row }"><UiStatusBadge :label="row.condition_status" /></template>
+          <template #result_status="{ row }"><UiStatusBadge :label="row.result_status" /></template>
+          <template #view="{ row }">
+            <NuxtLink :to="`/inspections/${row.inspection_id}`" class="underline underline-offset-4">View</NuxtLink>
+          </template>
         </UiDataTable>
       </section>
 
-      <section class="card min-w-0">
-        <h2 class="mb-2">Maintenance records</h2>
-        <UiDataTable :columns="recordColumns" :rows="records" row-key="maintenance_id" caption="Maintenance records" empty="No maintenance done yet.">
-          <template #date="{ row }">{{ formatDate(row.maintenance_date) }}</template>
-          <template #type="{ row }">{{ store.typeName(row.maintenance_type_id) }}</template>
-          <template #status="{ row }"><UiStatusBadge :label="row.status" /></template>
-          <template #cost="{ row }">{{ formatPeso(row.cost) }}</template>
-          <template #by="{ row }">{{ store.userName(row.performed_by) }}</template>
+      <div class="mb-5 grid items-start gap-5 xl:grid-cols-2">
+        <section class="card min-w-0">
+          <h2 class="mb-2">Maintenance schedule</h2>
+          <UiDataTable :columns="scheduleColumns" :rows="schedules" row-key="schedule_id" caption="Maintenance schedule" empty="Nothing scheduled.">
+            <template #date="{ row }">{{ formatDate(row.schedule_date) }}</template>
+            <template #type="{ row }">{{ store.typeName(row.maintenance_type_id) }}</template>
+            <template #status="{ row }"><UiStatusBadge :label="row.status" /></template>
+          </UiDataTable>
+        </section>
+
+        <section class="card min-w-0">
+          <h2 class="mb-2">Maintenance records</h2>
+          <UiDataTable :columns="recordColumns" :rows="records" row-key="maintenance_id" caption="Maintenance records" empty="No maintenance done yet.">
+            <template #date="{ row }">{{ formatDate(row.maintenance_date) }}</template>
+            <template #type="{ row }">{{ store.typeName(row.maintenance_type_id) }}</template>
+            <template #status="{ row }"><UiStatusBadge :label="row.status" /></template>
+            <template #cost="{ row }">{{ formatPeso(row.cost) }}</template>
+            <template #by="{ row }">{{ store.userName(row.performed_by) }}</template>
+          </UiDataTable>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2 class="mb-2">Assignment history</h2>
+        <UiDataTable :columns="assignmentColumns" :rows="assignments" row-key="assignment_id" caption="Assignment history" empty="Never assigned.">
+          <template #assigned="{ row }">{{ formatDate(row.assigned_at) }}</template>
+          <template #to="{ row }">{{ store.userName(row.assigned_to_user_id) }}</template>
+          <template #site="{ row }">{{ store.siteName(row.site_id) }}</template>
+          <template #returned="{ row }">{{ row.returned_at ? formatDate(row.returned_at) : 'Still assigned' }}</template>
         </UiDataTable>
       </section>
-    </div>
+    </template>
 
-    <section class="card">
-      <h2 class="mb-2">Assignment history</h2>
-      <UiDataTable :columns="assignmentColumns" :rows="assignments" row-key="assignment_id" caption="Assignment history" empty="Never assigned.">
-        <template #assigned="{ row }">{{ formatDate(row.assigned_at) }}</template>
-        <template #to="{ row }">{{ store.userName(row.assigned_to_user_id) }}</template>
-        <template #site="{ row }">{{ store.siteName(row.site_id) }}</template>
-        <template #returned="{ row }">{{ row.returned_at ? formatDate(row.returned_at) : 'Still assigned' }}</template>
-      </UiDataTable>
+    <section v-else class="card mt-8 text-center">
+      <h1>Not found</h1>
+      <p class="my-3 text-lg text-muted">There is no equipment with the code "{{ route.params.code }}".</p>
+      <NuxtLink to="/" class="btn btn-solid">Back to dashboard</NuxtLink>
     </section>
-  </template>
-
-  <section v-else class="card mt-8 text-center">
-    <h1>Not found</h1>
-    <p class="my-3 text-lg text-muted">There is no equipment with the code "{{ route.params.code }}".</p>
-    <NuxtLink to="/" class="btn btn-solid">Back to dashboard</NuxtLink>
-  </section>
+  </div>
 </template>

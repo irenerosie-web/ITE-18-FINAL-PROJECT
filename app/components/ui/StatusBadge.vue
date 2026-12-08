@@ -3,5 +3,5 @@ defineProps<{ label: string }>()
 </script>
 
 <template>
-  <span>{{ label }}</span>
+  <span class="badge" :class="toneOf(label)">{{ label }}</span>
 </template>

@@ -27,8 +27,8 @@ const y = (value: number) => 200 - (value / max.value) * 180
 const points = (key: 'maintenance' | 'inspections') => months.value.map((m, i) => `${x(i)},${y(m[key])}`).join(' ')
 
 const series = [
-  { key: 'maintenance', label: 'Maintenance', color: '#5C4E33', dash: undefined },
-  { key: 'inspections', label: 'Inspections', color: '#8E977D', dash: '7 5' }
+  { key: 'maintenance', label: 'Maintenance', color: '#543827', dash: undefined },
+  { key: 'inspections', label: 'Inspections', color: '#7E8347', dash: '7 5' }
 ] as const
 </script>
 
