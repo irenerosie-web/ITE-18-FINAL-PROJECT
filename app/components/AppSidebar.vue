@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const store = useMiningStore()
-const { userId, roleName, can } = useCurrentUser()
+const { user, roleName, can, signOut } = useCurrentUser()
 const route = useRoute()
 
 const links = computed(() => [
@@ -31,11 +31,15 @@ const isCurrent = (to: string) =>
         <UiAppIcon :name="link.icon" />{{ link.label }}
       </NuxtLink>
     </nav>
-    <div class="border-t border-white/20 px-2 pt-3 text-sm lg:mt-auto">
-      <label for="demo-user">Signed in (demo) · {{ roleName }}</label>
-      <select id="demo-user" v-model.number="userId" class="mt-2 w-full text-ink">
-        <option v-for="u in store.db.users.filter(u => u.is_active)" :key="u.user_id" :value="u.user_id">{{ u.full_name }}</option>
-      </select>
+    <div v-if="user" class="border-t border-white/20 px-2 pt-3 lg:mt-auto">
+      <div class="flex items-center gap-3">
+        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-latte font-semibold text-ink" aria-hidden="true">{{ initials(user.full_name) }}</span>
+        <div class="min-w-0">
+          <p class="truncate font-semibold">{{ user.full_name }}</p>
+          <p class="text-sm text-cream/80">{{ roleName }}</p>
+        </div>
+      </div>
+      <button type="button" class="btn mt-3 w-full border-cream bg-transparent text-cream hover:bg-white/10" @click="signOut">Sign out</button>
     </div>
   </aside>
 </template>

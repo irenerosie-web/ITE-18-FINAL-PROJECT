@@ -122,7 +122,7 @@ export const useMiningStore = defineStore('mining', () => {
   const filteredLogs = computed(() => db.value.activity_logs
     .filter(l => (filters.activityType === 'All' || l.entity_type === filters.activityType) &&
       inRange(l.created_at, filters.activityFrom, filters.activityTo))
-    .sort((a, b) => b.created_at.localeCompare(a.created_at)))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.log_id - a.log_id))
 
   return {
     db, loading, error, filters, pages, loadAll, save,

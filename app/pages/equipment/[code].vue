@@ -59,6 +59,7 @@ const assignmentColumns = [
         <button v-if="can('addEquipment')" class="btn" @click="open('equipment', id)">Edit</button>
         <button v-if="can('assign')" class="btn" @click="open('assign', id)">Assign</button>
         <button v-if="can('schedule')" class="btn" @click="open('schedule', id)">Schedule Maintenance</button>
+        <button v-if="can('recordMaintenance')" class="btn" @click="open('record', undefined, id)">Record Maintenance</button>
         <button v-if="can('inspect')" class="btn btn-solid" @click="open('inspection', undefined, id)">+ Add Inspection</button>
       </UiPageHeader>
 

@@ -42,7 +42,7 @@
   :focus-visible { @apply outline-3 outline-offset-3; outline-color: var(--focus, var(--color-brand)); }
   input, select, textarea { @apply min-h-11 rounded-full border-[1.5px] border-ink bg-paper px-4 py-2; }
   textarea { @apply w-full rounded-2xl; }
-  dialog :is(input, select, textarea) { @apply w-full; }
+  [data-field] :is(input, select, textarea) { @apply w-full; }
   :is(input, select, textarea)[aria-invalid="true"] { @apply border-danger bg-danger-soft; }
   button:not(:disabled) { @apply cursor-pointer; }
 
@@ -70,6 +70,7 @@
 /* ---------- Motion ---------- */
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes row-flash { from { background-color: var(--color-latte); } to { background-color: transparent; } }
+@keyframes card-flash { from { background-color: var(--color-latte); } to { background-color: var(--color-paper); } }
 @keyframes backdrop-in { from { opacity: 0; } }
 @keyframes backdrop-out { to { opacity: 0; } }
 
@@ -93,6 +94,7 @@
 
 /* the row that was just saved glows, then fades */
 .row-flash { animation: row-flash 2.4s ease-out; }
+.card-flash { animation: card-flash 2.4s ease-out; }
 
 /* people who ask their device for less motion get (almost) none */
 @media (prefers-reduced-motion: reduce) {

@@ -15,6 +15,9 @@ const giveFocusBack = () => { if (opener instanceof HTMLElement && opener.isConn
     <FormsAssign v-else-if="dialog?.name === 'assign'" />
     <FormsSchedule v-else-if="dialog?.name === 'schedule'" />
     <FormsUser v-else-if="dialog?.name === 'user'" />
+    <FormsRecord v-else-if="dialog?.name === 'record'" />
+    <FormsSite v-else-if="dialog?.name === 'site'" />
+    <FormsCategory v-else-if="dialog?.name === 'category'" />
   </Transition>
 
   <div role="status" class="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
