@@ -1,8 +1,8 @@
 // The "backend" rules of the sample server: check what the forms send, save it, and report what happened.
 // Your real backend does the same job; keep these checks in mind when you connect to it.
 import type { H3Event } from 'h3'
-import type { Equipment, Inspection, Schedule, User, Assignment } from '../../app/types'
-import { STATUSES, CONDITIONS, RESULTS } from '../../shared/constants'
+import type { Equipment, Inspection, Schedule, User, Assignment, MaintenanceRecord, Site, Category } from '../../app/types'
+import { STATUSES, CONDITIONS, RESULTS, SITE_STATUSES, RECORD_STATUSES } from '../../shared/constants'
 import { readTable, writeTable, nextId, today } from './db'
 
 type Body = Record<string, unknown>
@@ -29,11 +29,12 @@ const day = (v: unknown, label: string, required = true) => {
   return s
 }
 
-// who is signed in (the sidebar's demo user is kept in a cookie)
+// who is signed in (the sample login keeps the user id in a cookie); saving needs a signed-in, active user
 export async function actorId(event: H3Event) {
-  const id = Number(getCookie(event, 'minex_user')) || 1
+  const id = Number(getCookie(event, 'minex_user'))
   const users = await readTable('users')
-  return users.find(u => u.user_id === id && u.is_active)?.user_id ?? 1
+  const user = users.find(u => u.user_id === id && u.is_active)
+  return user?.user_id ?? fail('Please sign in first.', 401)
 }
 
 // ---- equipment ----
@@ -169,6 +170,96 @@ async function saveUser(b: Body, id?: number): Promise<Saved<User>> {
   return { row, log: { entity_type: 'User', entity_id: row.user_id, action: old ? 'Updated user' : 'Added user', details: `${full_name} · ${role.role_name}` } }
 }
 
+// ---- maintenance records (work that was done or is in progress) ----
+async function saveRecord(b: Body, id?: number): Promise<Saved<MaintenanceRecord>> {
+  const [list, equipment, users, types, schedules] = await Promise.all([
+    readTable('maintenance_records'), readTable('equipment'), readTable('users'), readTable('maintenance_types'), readTable('maintenance_schedules')
+  ])
+  const old = id ? list.find(r => r.maintenance_id === id) ?? fail('Maintenance record was not found.', 404) : undefined
+  const oldStatus = old?.status // remembered now, because saving below overwrites the old row
+
+  // a saved record keeps its machine and its scheduled service
+  const machine = pick(old?.equipment_id ?? b.equipment_id, equipment, 'equipment_id', 'Equipment')
+  const type = pick(b.maintenance_type_id, types, 'maintenance_type_id', 'Maintenance type')
+  const worker = pick(b.performed_by, users, 'user_id', 'Person')
+  if (!worker.is_active && worker.user_id !== old?.performed_by) fail('Choose an active user.')
+  const maintenance_date = day(b.maintenance_date, 'Date')
+  if (maintenance_date > today()) fail('The date cannot be in the future.')
+  const status = oneOf(b.status, RECORD_STATUSES, 'Status')
+  const description = text(b.description, 'Description', 500, true)
+
+  let cost: number | null = null
+  if (b.cost !== null && b.cost !== undefined && b.cost !== '') {
+    cost = Math.round(Number(b.cost) * 100) / 100
+    if (!Number.isFinite(cost) || cost < 0 || cost > 99999999.99) fail('Enter a valid cost, like 18500 or 18500.50.')
+  }
+
+  let schedule: Schedule | undefined
+  const scheduleId = old ? old.schedule_id : (b.schedule_id ?? null)
+  if (scheduleId !== null && scheduleId !== undefined && scheduleId !== '') {
+    schedule = pick(scheduleId, schedules, 'schedule_id', 'Scheduled service')
+    if (schedule.equipment_id !== machine.equipment_id) fail('That scheduled service belongs to different equipment.')
+    if (!old && (schedule.status === 'Completed' || list.some(r => r.schedule_id === schedule!.schedule_id))) fail('This scheduled service already has a record.')
+  }
+
+  const row: MaintenanceRecord = {
+    maintenance_id: old?.maintenance_id ?? nextId('maintenance_records', list), equipment_id: machine.equipment_id,
+    performed_by: worker.user_id, schedule_id: schedule?.schedule_id ?? null, maintenance_type_id: type.maintenance_type_id,
+    description, maintenance_date, cost, status, created_at: old?.created_at ?? now()
+  }
+  if (old) Object.assign(old, row); else list.push(row)
+  await writeTable('maintenance_records', list)
+
+  // the scheduled service is done once its work is Completed (and open again if that is undone)
+  if (schedule) {
+    const done = status === 'Completed'
+    if (done && schedule.status !== 'Completed') { schedule.status = 'Completed'; await writeTable('maintenance_schedules', schedules) }
+    else if (!done && schedule.status === 'Completed') { schedule.status = 'Scheduled'; await writeTable('maintenance_schedules', schedules) }
+  }
+  // work in progress takes the machine out of service for a while; finished work puts it back
+  const before = machine.operational_status
+  if (status === 'In Progress' && (before === 'Available' || before === 'In Use')) machine.operational_status = 'Under Maintenance'
+  if (status === 'Completed' && before === 'Under Maintenance') machine.operational_status = 'Available'
+  if (machine.operational_status !== before) { machine.updated_at = now(); await writeTable('equipment', equipment) }
+
+  const action = status === 'Completed' && oldStatus !== 'Completed' ? 'Completed maintenance'
+    : !old ? 'Started maintenance' : 'Updated maintenance'
+  return { row, log: { entity_type: 'Maintenance', entity_id: row.maintenance_id, action, details: `${machine.asset_code} · ${description}` } }
+}
+
+// ---- mining sites ----
+async function saveSite(b: Body, id?: number): Promise<Saved<Site>> {
+  const list = await readTable('mining_sites')
+  const old = id ? list.find(s => s.site_id === id) ?? fail('Site was not found.', 404) : undefined
+  const site_name = text(b.site_name, 'Site name', 150, true)
+  if (list.some(s => s.site_id !== id && s.site_name.toLowerCase() === site_name.toLowerCase())) fail('A site with that name already exists.')
+
+  const row: Site = {
+    site_id: old?.site_id ?? nextId('mining_sites', list), site_name,
+    location_description: text(b.location_description, 'Location', 500),
+    site_status: oneOf(b.site_status, SITE_STATUSES, 'Status'), created_at: old?.created_at ?? now()
+  }
+  if (old) Object.assign(old, row); else list.push(row)
+  await writeTable('mining_sites', list)
+  return { row, log: { entity_type: 'Site', entity_id: row.site_id, action: old ? 'Updated site' : 'Added site', details: `${site_name} · ${row.site_status}` } }
+}
+
+// ---- equipment categories ----
+async function saveCategory(b: Body, id?: number): Promise<Saved<Category>> {
+  const list = await readTable('equipment_categories')
+  const old = id ? list.find(c => c.category_id === id) ?? fail('Category was not found.', 404) : undefined
+  const category_name = text(b.category_name, 'Category name', 100, true)
+  if (list.some(c => c.category_id !== id && c.category_name.toLowerCase() === category_name.toLowerCase())) fail('A category with that name already exists.')
+
+  const row: Category = {
+    category_id: old?.category_id ?? nextId('equipment_categories', list), category_name,
+    description: text(b.description, 'Description', 500), created_at: old?.created_at ?? now()
+  }
+  if (old) Object.assign(old, row); else list.push(row)
+  await writeTable('equipment_categories', list)
+  return { row, log: { entity_type: 'Category', entity_id: row.category_id, action: old ? 'Updated category' : 'Added category', details: category_name } }
+}
+
 // which tables can be added to (create) or changed (update)
 export const writers: Record<string, {
   create?: (b: Body, by: number) => Promise<Saved<any>>
@@ -178,5 +269,8 @@ export const writers: Record<string, {
   inspection_records: { create: b => saveInspection(b), update: (id, b) => saveInspection(b, id) },
   maintenance_schedules: { create: (b, by) => addSchedule(b, by) },
   equipment_assignments: { create: (b, by) => addAssignment(b, by) },
-  users: { create: b => saveUser(b), update: (id, b) => saveUser(b, id) }
+  users: { create: b => saveUser(b), update: (id, b) => saveUser(b, id) },
+  maintenance_records: { create: b => saveRecord(b), update: (id, b) => saveRecord(b, id) },
+  mining_sites: { create: b => saveSite(b), update: (id, b) => saveSite(b, id) },
+  equipment_categories: { create: b => saveCategory(b), update: (id, b) => saveCategory(b, id) }
 }

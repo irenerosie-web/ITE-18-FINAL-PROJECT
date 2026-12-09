@@ -21,6 +21,13 @@ export const PRIMARY_KEYS = {
 // What each role can do (shown in the Add User form)
 export const ROLE_ABILITIES: Record<string, string[]> = {
   Admin: ['Manage accounts and roles', 'Review the activity log', 'Do everything the other roles can'],
-  'Equipment Manager': ['Add equipment', 'Assign equipment to people', 'See availability and condition'],
+  'Equipment Manager': ['Add equipment', 'Assign equipment to people', 'Manage sites and categories', 'See availability and condition'],
   'Maintenance Staff': ['Schedule maintenance', 'Record maintenance', 'Record inspections']
 }
+
+
+export const SITE_STATUSES = ['Active', 'Inactive'] as const
+export const RECORD_STATUSES = ['In Progress', 'Completed'] as const
+
+// DEMO ONLY: every account in the sample server uses this password. The real backend checks the stored password hash instead.
+export const DEMO_PASSWORD = 'minex2026'

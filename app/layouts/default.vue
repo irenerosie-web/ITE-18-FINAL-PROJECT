@@ -16,5 +16,4 @@ const store = useMiningStore()
       </div>
     </main>
   </div>
-  <AppDialogHost />
 </template>
